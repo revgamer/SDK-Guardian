@@ -13,9 +13,10 @@ import { loadEnv } from './config/env.js';
 import { loadGuildConfig } from './config/guild.js';
 import { EVENTS_DIR, MODULES_DIR } from './config/paths.js';
 import { connectDatabase, disconnectDatabase } from './core/database/connection.js';
-import { loadCommands } from './core/loaders/commandLoader.js';
+import { loadCommands, loadComponents } from './core/loaders/commandLoader.js';
 import { attachEvents, loadEvents } from './core/loaders/eventLoader.js';
 import { createLogger, type Logger } from './core/logging/logger.js';
+import { startupReport } from './core/logging/startupReport.js';
 import type { BotContext } from './core/types/BotContext.js';
 import { readVersion } from './core/utils/version.js';
 
@@ -40,12 +41,23 @@ async function main(): Promise<void> {
   await connectDatabase(env.MONGODB_URI, logger, { autoIndex: env.NODE_ENV !== 'production' });
 
   // 4. Commands and events
-  const commands = await loadCommands(MODULES_DIR);
-  const events = await loadEvents(EVENTS_DIR);
-  logger.info(
-    { commands: [...commands.keys()], events: events.length },
-    'Commands and events loaded',
+  const isDev = env.NODE_ENV === 'development';
+  if (isDev) startupReport.header();
+  const commands = await loadCommands(
+    MODULES_DIR,
+    undefined,
+    isDev ? startupReport.command : undefined,
   );
+  const components = await loadComponents(MODULES_DIR);
+  const events = await loadEvents(EVENTS_DIR);
+  if (isDev) {
+    startupReport.summary(commands.size, components.size, events.length);
+  } else {
+    logger.info(
+      { commands: [...commands.keys()], components: components.size, events: events.length },
+      'Commands and events loaded',
+    );
+  }
 
   // 5. Discord
   const client = createClient();
@@ -56,6 +68,7 @@ async function main(): Promise<void> {
     guild,
     logger,
     commands,
+    components,
     startedAt: new Date(),
     version: readVersion(),
   };

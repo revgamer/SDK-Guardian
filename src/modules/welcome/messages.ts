@@ -1,0 +1,169 @@
+/**
+ * The messages the welcome module posts: welcome, rules panel, roles panel.
+ */
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  LabelBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  type GuildMember,
+  type MessageCreateOptions,
+} from 'discord.js';
+import { BOT_NAME, CLUB_NAME, COLOURS, HOME_CIRCUIT, SLOGAN } from '../../config/constants.js';
+import type { GuildConfig } from '../../config/guild.js';
+import { brandingAttachments } from '../../core/embeds/embedFactory.js';
+import { customId } from '../../core/types/Component.js';
+import { channelUrl } from '../../core/utils/channels.js';
+import { MAX_PART_LENGTH } from './nameRules.js';
+import { SELF_ASSIGN_ROLES } from './roles.js';
+
+export const IDS = {
+  setNameButton: 'welcome.setName',
+  nameForm: 'welcome.nameForm',
+  agreeButton: 'welcome.agree',
+  roleButton: 'welcome.role',
+  firstNameInput: 'firstName',
+  surnameInput: 'surname',
+} as const;
+
+const channel = (id: string): string => (id === '' ? '#(not set up)' : `<#${id}>`);
+
+function setNameButton(): ButtonBuilder {
+  return new ButtonBuilder()
+    .setCustomId(IDS.setNameButton)
+    .setLabel('Set your name')
+    .setEmoji('✏️')
+    .setStyle(ButtonStyle.Primary);
+}
+
+/** Welcome message posted in #welcome when someone joins. */
+export function buildWelcomeMessage(
+  member: GuildMember,
+  config: GuildConfig,
+): MessageCreateOptions {
+  const { sdkRules, chooseYourRoles } = config.channels.welcomeAndStartHere;
+  const branding = brandingAttachments();
+
+  const embed = new EmbedBuilder()
+    .setColor(COLOURS.brand)
+    .setTitle(`Welcome to ${CLUB_NAME}`)
+    .setThumbnail(branding.thumbnailUrl)
+    .setImage(branding.bannerUrl)
+    .setDescription(
+      `Hi ${member.toString()}, great to have you here! SDK is a Deaf-led karting club based at ${HOME_CIRCUIT}.\n\n` +
+        `**${SLOGAN}**\n\n` +
+        `**Step 1** · Press **Set your name** below\n` +
+        `**Step 2** · Read the rules in ${channel(sdkRules)} and press **I have read and agree**\n` +
+        `**Step 3** · Pick your notifications in ${channel(chooseYourRoles)}`,
+    )
+    .setFooter({ text: `${BOT_NAME} • Member #${member.guild.memberCount}` })
+    .setTimestamp();
+
+  const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(setNameButton());
+  if (sdkRules !== '') {
+    buttons.addComponents(
+      new ButtonBuilder()
+        .setLabel('Rules')
+        .setEmoji('📜')
+        .setStyle(ButtonStyle.Link)
+        .setURL(channelUrl(config.guildId, sdkRules)),
+    );
+  }
+  if (chooseYourRoles !== '') {
+    buttons.addComponents(
+      new ButtonBuilder()
+        .setLabel('Choose Roles')
+        .setEmoji('🎯')
+        .setStyle(ButtonStyle.Link)
+        .setURL(channelUrl(config.guildId, chooseYourRoles)),
+    );
+  }
+
+  return {
+    content: `Welcome ${member.toString()}!`,
+    embeds: [embed],
+    components: [buttons],
+    files: branding.files,
+    // Ping only the new member, nobody else.
+    allowedMentions: { users: [member.id] },
+  };
+}
+
+/** Panel posted once in #sdk-rules, below the rules. */
+export function buildRulesPanel(version: number): MessageCreateOptions {
+  const embed = new EmbedBuilder()
+    .setColor(COLOURS.brand)
+    .setTitle('✅ Agree to the SDK rules')
+    .setDescription(
+      'Please read all the rules above.\n\n' +
+        '**Step 1** · Press **Set your name** (first name and surname)\n' +
+        '**Step 2** · Press **I have read and agree**\n\n' +
+        'You will then be able to see SDK Information and the Public Community channels.',
+    )
+    .setFooter({ text: `${BOT_NAME} • Rules version ${version}` });
+
+  const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    setNameButton(),
+    new ButtonBuilder()
+      .setCustomId(IDS.agreeButton)
+      .setLabel('I have read and agree')
+      .setEmoji('✅')
+      .setStyle(ButtonStyle.Success),
+  );
+  return { embeds: [embed], components: [buttons] };
+}
+
+/** Panel posted once in #choose-your-roles. */
+export function buildRolesPanel(): MessageCreateOptions {
+  const embed = new EmbedBuilder()
+    .setColor(COLOURS.brand)
+    .setTitle('🎯 Choose your notifications')
+    .setDescription(
+      'Press a button to turn a notification **on**. Press it again to turn it **off**.\n\n' +
+        SELF_ASSIGN_ROLES.map(
+          (role) => `${role.emoji} **${role.label}** — ${role.description}`,
+        ).join('\n') +
+        '\n\nThese roles only control notifications. They do not give membership.',
+    )
+    .setFooter({ text: `${BOT_NAME} • ${SLOGAN}` });
+
+  const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    SELF_ASSIGN_ROLES.map((role) =>
+      new ButtonBuilder()
+        .setCustomId(customId(IDS.roleButton, role.key))
+        .setLabel(role.label)
+        .setEmoji(role.emoji)
+        .setStyle(ButtonStyle.Secondary),
+    ),
+  );
+  return { embeds: [embed], components: [buttons] };
+}
+
+/** The "Set your name" form. */
+export function buildNameModal(): ModalBuilder {
+  const input = (id: string, placeholder: string) =>
+    new TextInputBuilder()
+      .setCustomId(id)
+      .setStyle(TextInputStyle.Short)
+      .setMinLength(1)
+      .setMaxLength(MAX_PART_LENGTH)
+      .setPlaceholder(placeholder)
+      .setRequired(true);
+
+  return new ModalBuilder()
+    .setCustomId(IDS.nameForm)
+    .setTitle('Set your name')
+    .addLabelComponents(
+      new LabelBuilder()
+        .setLabel('First name')
+        .setTextInputComponent(input(IDS.firstNameInput, 'e.g. Jamie')),
+      new LabelBuilder()
+        .setLabel('Surname')
+        .setDescription('Your name will be shown as your server nickname.')
+        .setTextInputComponent(input(IDS.surnameInput, 'e.g. Mackenzie')),
+    );
+}

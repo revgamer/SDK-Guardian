@@ -35,7 +35,7 @@ export async function connectDatabase(
   if (!listenersAttached) {
     const connection = mongoose.connection;
     connection.on('disconnected', () => {
-      logger.warn('Database disconnected — Mongoose will try to reconnect');
+      logger.warn('Database disconnected - Mongoose will try to reconnect');
     });
     connection.on('reconnected', () => {
       logger.info('Database reconnected');

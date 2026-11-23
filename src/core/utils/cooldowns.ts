@@ -24,6 +24,19 @@ export class CooldownManager {
     return 0;
   }
 
+  /** Seconds left to wait, without recording a use. 0 means allowed. */
+  remaining(userId: string, key: string, cooldownSeconds: number): number {
+    const previous = this.lastUsed.get(`${key}:${userId}`);
+    if (previous === undefined || cooldownSeconds <= 0) return 0;
+    const waitMs = cooldownSeconds * 1000 - (this.now() - previous);
+    return waitMs > 0 ? Math.ceil(waitMs / 1000) : 0;
+  }
+
+  /** Record a use without checking (e.g. only after a successful action). */
+  record(userId: string, key: string): void {
+    this.lastUsed.set(`${key}:${userId}`, this.now());
+  }
+
   /** Remove old entries so memory does not grow forever. */
   private prune(now: number, maxAgeMs: number): void {
     if (this.lastUsed.size < 1000) return;

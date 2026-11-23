@@ -1,15 +1,17 @@
 /**
  * Creates the Discord client.
  *
- * Phase 1 only needs the Guilds intent (least privilege).
- * Phase 3 will add GuildMembers for welcome messages — that is a "privileged
- * intent" that must also be switched on in the Developer Portal.
+ * Intents (what the bot is told about):
+ * - Guilds: servers, channels, roles
+ * - GuildMembers: members joining (welcome message). PRIVILEGED — must also be
+ *   switched on in the Developer Portal → Bot → "Server Members Intent".
  */
 import { Client, GatewayIntentBits, Options } from 'discord.js';
 
 export function createClient(): Client {
   return new Client({
-    intents: [GatewayIntentBits.Guilds],
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+    // Never ping anyone unless a message explicitly allows it.
     allowedMentions: { parse: [], repliedUser: false },
     makeCache: Options.cacheWithLimits({
       ...Options.DefaultMakeCacheSettings,

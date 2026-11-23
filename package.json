@@ -1,6 +1,6 @@
 {
   "name": "sdk-guardian",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SDK Guardian — the official Discord bot for Scotland Deaf Karting (SDK).",
   "private": true,
   "license": "UNLICENSED",

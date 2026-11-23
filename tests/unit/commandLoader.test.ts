@@ -1,12 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES_DIR } from '../../src/config/paths.js';
-import { loadCommands } from '../../src/core/loaders/commandLoader.js';
+import { loadCommands, loadComponents } from '../../src/core/loaders/commandLoader.js';
 import { isLoadableFile } from '../../src/core/loaders/fileScan.js';
 
 describe('command loader', () => {
-  it('loads the Phase 1 system commands', async () => {
+  it('loads every command', async () => {
     const commands = await loadCommands(MODULES_DIR);
-    expect([...commands.keys()].sort()).toEqual(['about', 'config', 'ping']);
+    expect([...commands.keys()].sort()).toEqual([
+      'about',
+      'ban',
+      'case',
+      'config',
+      'history',
+      'kick',
+      'nickname',
+      'ping',
+      'purge',
+      'rules',
+      'setup',
+      'timeout',
+      'warn',
+    ]);
+  });
+
+  it('loads every button and form handler', async () => {
+    const components = await loadComponents(MODULES_DIR);
+    expect([...components.keys()].sort()).toEqual([
+      'welcome.agree',
+      'welcome.nameForm',
+      'welcome.role',
+      'welcome.setName',
+    ]);
   });
 
   it('produces valid Discord command JSON', async () => {

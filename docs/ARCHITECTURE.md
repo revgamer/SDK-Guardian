@@ -55,6 +55,20 @@ Junior Members are Members with extra safeguards, checked with `isJuniorMember()
 3. Make sure the module is switched on in `src/config/features.ts`
 4. `npm run deploy:commands`
 
+## Buttons and forms
+
+Button and form handlers live in `src/modules/<module>/components/`. Each has a
+`prefix`; custom IDs look like `prefix:arg`, e.g. `welcome.role:clubNews`.
+IDs starting with `local:` are confirm buttons handled inside a command.
+
+## Built so far
+
+- **Welcome & rules** (`modules/welcome`): welcome message, Set your name form,
+  I have read and agree (gives Guest, logs to #sdk-rules-log), notification roles,
+  rules versions.
+- **2A moderation** (`modules/moderation`): warnings, timeouts, kick, ban, purge,
+  case records with automatic deletion after `caseRetentionDays`.
+
 ## Agreed designs for later phases
 
 - **Welcome (Phase 3):** embed in #welcome with Set your name / Rules / Choose Roles buttons.

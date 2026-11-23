@@ -7,6 +7,10 @@
 export const features = {
   /** Bot health and information commands (Phase 1). */
   system: true,
+  /** Welcome message, set-your-name, rules agreement, notification roles (Phase 3, built early). */
+  welcome: true,
+  /** Warnings, timeouts, kick, ban, purge, case records (Phase 2A). */
+  moderation: true,
 } as const satisfies Record<string, boolean>;
 
 export type FeatureName = keyof typeof features;

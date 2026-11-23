@@ -25,12 +25,18 @@ Use a separate test bot so development never affects the live SDK server.
    (Admins, Trustees, Volunteer, SDK Member, Guest, …).
 5. Invite the test bot (replace `APPLICATION_ID`):
    ```
-   https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=117760
+   https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=1099914406918
    ```
+6. **Bot** page → **Privileged Gateway Intents** → switch on **Server Members Intent** → Save.
 
-The permission number `117760` gives only: View Channels, Send Messages, Embed Links,
-Attach Files, Read Message History. **No Administrator.** Later phases will add
-Manage Roles and Manage Nicknames.
+The permission number `1099914406918` gives only what the bot needs:
+View Channels, Send Messages, Embed Links, Attach Files, Read Message History,
+Manage Messages, Manage Roles, Manage Nicknames, Kick Members, Ban Members,
+Moderate Members. **No Administrator.**
+
+**Role order:** in Server Settings → Roles, drag the **SDK Guardian** role
+**above** Guest, SDK Member, SDK Junior Member, Volunteer and the notification
+roles, and **below** Admins.
 
 ## 3. Configure the project
 
@@ -82,10 +88,10 @@ This runs the type check, linter, format check and all tests.
 
 ## Common problems
 
-| Message                                 | Fix                                                                                         |
-| --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `DISCORD_TOKEN is missing`              | Check `.env` exists in the project folder and has the token                                 |
-| `Could not read config/guild.test.json` | Copy `guild.example.json` as shown in step 3                                                |
-| `connect ECONNREFUSED 127.0.0.1:27017`  | MongoDB is not running — start the "MongoDB" Windows service                                |
-| `Used disallowed intents`               | Not expected in Phase 1; from Phase 3, enable Server Members Intent in the Developer Portal |
-| Commands don't appear                   | Run `npm run deploy:commands` again, then restart Discord (Ctrl+R)                          |
+| Message                                 | Fix                                                                |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| `DISCORD_TOKEN is missing`              | Check `.env` exists in the project folder and has the token        |
+| `Could not read config/guild.test.json` | Copy `guild.example.json` as shown in step 3                       |
+| `connect ECONNREFUSED 127.0.0.1:27017`  | MongoDB is not running — start the "MongoDB" Windows service       |
+| `Used disallowed intents`               | Developer Portal → Bot → switch on **Server Members Intent**       |
+| Commands don't appear                   | Run `npm run deploy:commands` again, then restart Discord (Ctrl+R) |
