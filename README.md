@@ -1,64 +1,46 @@
-# SDK Guardian
+# SDK Platform
 
-The official Discord bot for **Scotland Deaf Karting (SDK)**, a Deaf-led karting club based at Larkhall Circuit.
+All software for **Scotland Deaf Karting (SDK)**. **Drive • Communicate • Belong.**
 
-**Drive • Communicate • Belong.**
+## What is in here
 
-SDK Guardian is built only for SDK's own Discord server. If it is added to any other server, it leaves automatically.
-
-## Technology
-
-Node.js · TypeScript (strict) · Discord.js v14 · MongoDB · Mongoose · pino · zod · Vitest
-
-## Quick start
-
-```powershell
-npm install
-copy .env.example .env          # then fill in your values
-npm run deploy:commands         # register slash commands
-npm run dev                     # run the bot (restarts on save)
+```
+SDK Platform/
+├─ apps/
+│  ├─ bot/        SDK Guardian — Discord bot              ✅ in use
+│  ├─ api/        SDK API — the secure gate to the database   (planned)
+│  ├─ hub/        SDK Hub — admin panel in the browser        (planned)
+│  ├─ website/    Public SDK website                          (planned)
+│  └─ km/         SDK Karting Manager — Windows race-day app  (planned)
+├─ packages/
+│  └─ shared/     Code shared by the apps (models, rules)     (planned)
+└─ docs/          Platform plan and decisions
 ```
 
-Full Windows instructions: [docs/SETUP.md](docs/SETUP.md)
+```
+ SDK Guardian    Website    SDK Hub    Karting Manager
+      │             └──────────┼──────────────┘
+      │                        ▼
+      │                    SDK API   ← checks login + permissions
+      └────────────────────────┤
+                               ▼
+                            MongoDB  ← one database
+```
 
-## Scripts
+## Build order
 
-| Command                        | What it does                                        |
-| ------------------------------ | --------------------------------------------------- |
-| `npm run dev`                  | Run in development, restarting when a file is saved |
-| `npm run build`                | Compile TypeScript into `dist/`                     |
-| `npm start`                    | Run the compiled bot (production)                   |
-| `npm run deploy:commands`      | Register slash commands with SDK's server           |
-| `npm run deploy:commands:prod` | Same, using the compiled build                      |
-| `npm test`                     | Run all automated tests                             |
-| `npm run check`                | Type-check, lint, format check and tests in one go  |
+1. **SDK API**
+2. **SDK Hub** (browser admin panel for Trustees and Admins)
+3. **Website**
+4. **SDK Karting Manager** (Windows, works offline on race day, syncs to the API)
 
-## Commands
+## Commands (run in this folder)
 
-| Command                               | Who        | Purpose                                         |
-| ------------------------------------- | ---------- | ----------------------------------------------- |
-| `/ping`                               | Everyone   | Check the bot and database are working          |
-| `/about`                              | Everyone   | Bot and club information                        |
-| `/nickname`                           | Everyone   | Change your server name (first name + surname)  |
-| `/warn add` · `list` · `remove`       | Volunteer+ | Warnings                                        |
-| `/timeout add` · `remove`             | Volunteer+ | Timeouts (Volunteers up to 7 days)              |
-| `/purge`                              | Volunteer+ | Delete recent messages (confirm above 20)       |
-| `/case`, `/history`                   | Volunteer+ | View moderation records                         |
-| `/kick`, `/ban add` · `remove`        | Trustee+   | Kick, ban and unban                             |
-| `/setup roles-panel` · `welcome-test` | Admin      | Post the bot's panels (rules post themselves)   |
-| `/rules new-version` · `status`       | Admin      | Rules versions                                  |
-| `/config check`                       | Admin      | Check every channel and role ID in `guild.json` |
+| Command                   | What it does                         |
+| ------------------------- | ------------------------------------ |
+| `npm install`             | Install everything for every app     |
+| `npm run dev:bot`         | Run SDK Guardian in development      |
+| `npm run deploy:commands` | Register the bot's slash commands    |
+| `npm run check`           | Type-check, lint and test every app  |
 
-Settings the Board may change (timeout limits, warning expiry, record retention) are in
-`src/config/settings.ts`.
-
-## Documentation
-
-- [docs/SETUP.md](docs/SETUP.md) — local development on Windows
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — running 24/7
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the code is organised
-
-## Security
-
-- Never commit `.env` or `config/guild.json`. Both are listed in `.gitignore`.
-- If a token is ever exposed, reset it immediately in the Discord Developer Portal.
+Each app keeps its own `.env` inside its folder (e.g. `apps/bot/.env`). Never commit `.env` files.

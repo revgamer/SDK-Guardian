@@ -13,9 +13,10 @@
 ## First-time setup on the server
 
 ```bash
-git clone https://github.com/revgamer/SDK-Guardian.git
-cd SDK-Guardian
-npm ci
+git clone https://github.com/revgamer/SDK-Platform.git
+cd SDK-Platform
+npm ci                # installs every app (run in the SDK-Platform folder)
+cd apps/bot
 npm run build
 
 # Create .env with the LIVE bot token and NODE_ENV=production
@@ -32,8 +33,10 @@ pm2 startup          # follow the printed instruction so PM2 starts on boot
 ## Updating
 
 ```bash
+cd SDK-Platform
 git pull
 npm ci
+cd apps/bot
 npm run build
 npm run deploy:commands:prod   # only needed if commands changed
 pm2 reload sdk-guardian
