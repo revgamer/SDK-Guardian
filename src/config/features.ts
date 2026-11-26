@@ -11,6 +11,8 @@ export const features = {
   welcome: true,
   /** Warnings, timeouts, kick, ban, purge, case records (Phase 2A). */
   moderation: true,
+  /** Log deleted and edited messages to #bot-audit-logs. */
+  messageLog: true,
 } as const satisfies Record<string, boolean>;
 
 export type FeatureName = keyof typeof features;

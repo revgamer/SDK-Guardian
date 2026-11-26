@@ -48,7 +48,7 @@ export const RULES: readonly { title: string; text: string }[] = [
   },
   {
     title: '8 · Reporting and moderation',
-    text: 'Report problems privately in {channel:reportAnIssue}. Volunteers and Trustees may warn, time out or remove members. Every action is recorded and can be appealed.',
+    text: 'Report problems privately in {channel:reportAnIssue}. Volunteers and Trustees may warn, time out or remove members. Every action is recorded and can be appealed. Deleted and edited messages are logged for moderation.',
   },
   {
     title: '9 · Discord rules',

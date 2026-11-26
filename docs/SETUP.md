@@ -25,13 +25,13 @@ Use a separate test bot so development never affects the live SDK server.
    (Admins, Trustees, Volunteer, SDK Member, Guest, …).
 5. Invite the test bot (replace `APPLICATION_ID`):
    ```
-   https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=1099914406918
+   https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=1099914407046
    ```
-6. **Bot** page → **Privileged Gateway Intents** → switch on **Server Members Intent** → Save.
+6. **Bot** page → **Privileged Gateway Intents** → switch on **Server Members Intent** and **Message Content Intent** → Save.
 
-The permission number `1099914406918` gives only what the bot needs:
+The permission number `1099914407046` gives only what the bot needs:
 View Channels, Send Messages, Embed Links, Attach Files, Read Message History,
-Manage Messages, Manage Roles, Manage Nicknames, Kick Members, Ban Members,
+Manage Messages, Manage Roles, Manage Nicknames, Kick Members, Ban Members, View Audit Log,
 Moderate Members. **No Administrator.**
 
 **Role order:** in Server Settings → Roles, drag the **SDK Guardian** role
