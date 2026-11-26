@@ -1,5 +1,7 @@
 import { Events } from 'discord.js';
+import { isFeatureEnabled } from '../config/features.js';
 import { defineEvent } from '../core/types/Event.js';
+import { ensureRulesMessage } from '../modules/welcome/services/rulesMessage.js';
 
 export default defineEvent({
   name: Events.ClientReady,
@@ -26,6 +28,15 @@ export default defineEvent({
         { guildId: ctx.guild.guildId },
         'The bot is not in the configured SDK server. Check guildId and the invite.',
       );
+    }
+
+    // Permanent rules message: posted once, edited only when the text changes.
+    if (isFeatureEnabled('welcome')) {
+      try {
+        await ensureRulesMessage(ctx);
+      } catch (error) {
+        ctx.logger.error({ err: error }, 'Could not post or update the rules message');
+      }
     }
   },
 });

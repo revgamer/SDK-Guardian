@@ -35,8 +35,14 @@ export default defineComponent({
       return;
     }
 
+    const isMember =
+      member.roles.cache.has(roles.sdkMember) || member.roles.cache.has(roles.sdkJuniorMember);
+    const hasAccess = isMember || member.roles.cache.has(roles.guest);
+
+    // "Already agreed" only if they also still have access. Otherwise carry on
+    // and give Guest again (safety net, e.g. roles removed by mistake).
     const version = await getCurrentRulesVersion();
-    if (await hasAcceptedVersion(member.id, version)) {
+    if (hasAccess && (await hasAcceptedVersion(member.id, version))) {
       await interaction.reply({
         embeds: [
           createEmbed('info', {
@@ -50,8 +56,6 @@ export default defineComponent({
     }
 
     // Members keep their member role; everyone else receives Guest.
-    const isMember =
-      member.roles.cache.has(roles.sdkMember) || member.roles.cache.has(roles.sdkJuniorMember);
     let gaveGuest = false;
     if (!isMember && !member.roles.cache.has(roles.guest)) {
       try {

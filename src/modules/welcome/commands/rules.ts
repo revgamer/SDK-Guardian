@@ -9,6 +9,7 @@ import {
   getCurrentRulesVersion,
   publishRulesVersion,
 } from '../services/onboardingService.js';
+import { ensureRulesMessage } from '../services/rulesMessage.js';
 
 export default defineCommand({
   data: new SlashCommandBuilder()
@@ -58,6 +59,8 @@ export default defineCommand({
         `**What changed:** ${summary}\n\nPlease read the rules again and press **I have read and agree**.`,
       );
 
+    await ensureRulesMessage(ctx);
+
     const { sdkRules } = ctx.guild.channels.welcomeAndStartHere;
     const rulesChannel = await getSendableChannel(ctx.client, sdkRules, ctx.logger, 'rules notice');
     await rulesChannel?.send({ embeds: [notice] });
@@ -83,7 +86,7 @@ export default defineCommand({
         createEmbed('success', {
           title: `Rules version ${version} published`,
           description:
-            'A notice was posted in the rules channel. Use **/setup rules-panel** if you also want to repost the agree panel.',
+            'A notice was posted in the rules channel and the rules message now shows the new version.',
         }),
       ],
     });

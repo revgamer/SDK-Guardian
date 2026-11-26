@@ -20,6 +20,7 @@ import { customId } from '../../core/types/Component.js';
 import { channelUrl } from '../../core/utils/channels.js';
 import { MAX_PART_LENGTH } from './nameRules.js';
 import { SELF_ASSIGN_ROLES } from './roles.js';
+import { RULES, RULES_INTRO, RULES_TITLE } from './rulesText.js';
 
 export const IDS = {
   setNameButton: 'welcome.setName',
@@ -93,18 +94,44 @@ export function buildWelcomeMessage(
   };
 }
 
-/** Panel posted once in #sdk-rules, below the rules. */
-export function buildRulesPanel(version: number): MessageCreateOptions {
-  const embed = new EmbedBuilder()
+/** Replace {channel:key} with a channel link, using any channel in guild.json. */
+export function fillChannels(text: string, config: GuildConfig): string {
+  const all = new Map<string, string>(
+    Object.values(config.channels).flatMap((group) => Object.entries(group)),
+  );
+  return text.replace(/\{channel:(\w+)\}/g, (_match, key: string) => {
+    const id = all.get(key);
+    return id === undefined || id === '' ? 'the right channel' : `<#${id}>`;
+  });
+}
+
+/**
+ * The permanent rules message in #sdk-rules: logo banner, the rules,
+ * and the Set your name / I have read and agree buttons.
+ */
+export function buildRulesMessage(config: GuildConfig, version: number): MessageCreateOptions {
+  const branding = brandingAttachments();
+  const banner = branding.files.find(
+    (file) => file.name !== null && branding.bannerUrl.endsWith(file.name),
+  );
+
+  const bannerEmbed = new EmbedBuilder().setColor(COLOURS.brand).setImage(branding.bannerUrl);
+
+  const rulesEmbed = new EmbedBuilder()
     .setColor(COLOURS.brand)
+    .setTitle(RULES_TITLE)
+    .setDescription(fillChannels(RULES_INTRO, config))
+    .addFields(RULES.map((rule) => ({ name: rule.title, value: fillChannels(rule.text, config) })))
+    .setFooter({ text: `${BOT_NAME} • Rules version ${version} • ${SLOGAN}` });
+
+  const agreeEmbed = new EmbedBuilder()
+    .setColor(COLOURS.success)
     .setTitle('✅ Agree to the SDK rules')
     .setDescription(
-      'Please read all the rules above.\n\n' +
-        '**Step 1** · Press **Set your name** (first name and surname)\n' +
+      '**Step 1** · Press **Set your name** (first name and surname)\n' +
         '**Step 2** · Press **I have read and agree**\n\n' +
-        'You will then be able to see SDK Information and the Public Community channels.',
-    )
-    .setFooter({ text: `${BOT_NAME} • Rules version ${version}` });
+        'You will then see SDK Information and the Public Community channels.',
+    );
 
   const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
     setNameButton(),
@@ -114,7 +141,11 @@ export function buildRulesPanel(version: number): MessageCreateOptions {
       .setEmoji('✅')
       .setStyle(ButtonStyle.Success),
   );
-  return { embeds: [embed], components: [buttons] };
+  return {
+    embeds: [bannerEmbed, rulesEmbed, agreeEmbed],
+    components: [buttons],
+    files: banner ? [banner] : [],
+  };
 }
 
 /** Panel posted once in #choose-your-roles. */

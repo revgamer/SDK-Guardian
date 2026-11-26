@@ -46,3 +46,13 @@ export async function recordAcceptance(
 export async function countAccepted(version: number): Promise<number> {
   return MemberOnboarding.countDocuments({ 'acceptances.version': version });
 }
+
+/**
+ * Delete a person's name/agreement record (when they leave or are kicked).
+ * If they come back, they start again: set name, then agree.
+ * Returns true if a record was deleted.
+ */
+export async function deleteOnboarding(userId: string): Promise<boolean> {
+  const result = await MemberOnboarding.deleteOne({ userId });
+  return result.deletedCount === 1;
+}

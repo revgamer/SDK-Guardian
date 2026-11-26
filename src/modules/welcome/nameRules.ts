@@ -5,7 +5,8 @@
 
 /** Discord's nickname limit. */
 export const MAX_NICKNAME_LENGTH = 32;
-export const MAX_PART_LENGTH = 30;
+/** Each box allows more than 32 characters, because long names are shortened automatically. */
+export const MAX_PART_LENGTH = 50;
 
 /** Words that could make someone look like staff or the bot. */
 const RESERVED_WORDS = new Set([
@@ -34,7 +35,14 @@ const RESERVED_WORDS = new Set([
 /** Letters (any language), spaces, hyphens and apostrophes. Must start with a letter. */
 const VALID_PART = /^\p{L}[\p{L}\p{M}' -]*$/u;
 
-export type NameResult = { ok: true; nickname: string } | { ok: false; error: string };
+export type NameResult =
+  | {
+      ok: true;
+      nickname: string;
+      /** True if the name was shortened to fit Discord's 32-character limit. */
+      shortened: boolean;
+    }
+  | { ok: false; error: string };
 
 function clean(part: string): string {
   return part
@@ -77,15 +85,8 @@ export function buildNickname(firstName: string, surname: string): NameResult {
   const problem = checkPart(first, 'first name') ?? checkPart(last, 'surname');
   if (problem !== null) return { ok: false, error: problem };
 
-  const nickname = `${first} ${last}`;
-  if (nickname.length > MAX_NICKNAME_LENGTH) {
-    return {
-      ok: false,
-      error: `Your full name is ${nickname.length} characters, but Discord allows ${MAX_NICKNAME_LENGTH}. Please shorten it (for example, use one first name).`,
-    };
-  }
-
-  const words = nickname.toLowerCase().split(/[ '-]+/);
+  // Check the FULL name for staff words, before any shortening.
+  const words = `${first} ${last}`.toLowerCase().split(/[ '-]+/);
   if (words.some((word) => RESERVED_WORDS.has(word))) {
     return {
       ok: false,
@@ -93,5 +94,29 @@ export function buildNickname(firstName: string, surname: string): NameResult {
     };
   }
 
-  return { ok: true, nickname };
+  const nickname = fitToLimit(first, last);
+  if (nickname === null) {
+    return {
+      ok: false,
+      error: `Your first name is too long to fit Discord's ${MAX_NICKNAME_LENGTH}-character limit. Please use a shorter first name.`,
+    };
+  }
+  return { ok: true, nickname, shortened: nickname !== `${first} ${last}` };
+}
+
+/**
+ * Make the name fit Discord's limit, in this order:
+ *   1. Full name:                     "Mary Anne Featherstonehaugh"
+ *   2. First first name only:         "Mary Featherstonehaugh"
+ *   3. First name + surname initial:  "Mary F."
+ * Returns null if even step 3 is too long.
+ */
+export function fitToLimit(first: string, last: string): string | null {
+  const firstOnly = first.split(' ')[0] ?? first;
+  // First visible letter, even if it has an accent made of two characters.
+  const firstLetter = new Intl.Segmenter('en').segment(last)[Symbol.iterator]().next()
+    .value?.segment;
+  const initial = `${firstLetter ?? ''}.`;
+  const candidates = [`${first} ${last}`, `${firstOnly} ${last}`, `${firstOnly} ${initial}`];
+  return candidates.find((name) => name.length <= MAX_NICKNAME_LENGTH) ?? null;
 }

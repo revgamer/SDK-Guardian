@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   countAccepted,
+  deleteOnboarding,
   getCurrentRulesVersion,
   hasAcceptedVersion,
   hasSetName,
@@ -37,5 +38,14 @@ describe('onboardingService', () => {
 
     expect(await recordAcceptance(USER, 2)).toBe(true);
     expect(await countAccepted(2)).toBe(1);
+  });
+
+  it('deletes the record when someone leaves, so they start again', async () => {
+    await markNameSet(USER);
+    await recordAcceptance(USER, 1);
+    expect(await deleteOnboarding(USER)).toBe(true);
+    expect(await hasSetName(USER)).toBe(false);
+    expect(await hasAcceptedVersion(USER, 1)).toBe(false);
+    expect(await deleteOnboarding(USER)).toBe(false);
   });
 });

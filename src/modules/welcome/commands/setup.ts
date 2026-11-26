@@ -4,17 +4,13 @@ import { AppError } from '../../../core/errors/AppError.js';
 import { PermissionLevel } from '../../../core/permissions/levels.js';
 import { defineCommand } from '../../../core/types/Command.js';
 import { getSendableChannel } from '../../../core/utils/channels.js';
-import { buildRolesPanel, buildRulesPanel, buildWelcomeMessage } from '../messages.js';
-import { getCurrentRulesVersion } from '../services/onboardingService.js';
+import { buildRolesPanel, buildWelcomeMessage } from '../messages.js';
 
 export default defineCommand({
   data: new SlashCommandBuilder()
     .setName('setup')
     .setDescription('Post the bot panels (Admins only).')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand((sub) =>
-      sub.setName('rules-panel').setDescription('Post the Set name / I agree panel in #sdk-rules.'),
-    )
     .addSubcommand((sub) =>
       sub
         .setName('roles-panel')
@@ -33,10 +29,6 @@ export default defineCommand({
     const channels = ctx.guild.channels.welcomeAndStartHere;
 
     const targets = {
-      'rules-panel': {
-        id: channels.sdkRules,
-        build: async () => buildRulesPanel(await getCurrentRulesVersion()),
-      },
       'roles-panel': {
         id: channels.chooseYourRoles,
         build: () => Promise.resolve(buildRolesPanel()),

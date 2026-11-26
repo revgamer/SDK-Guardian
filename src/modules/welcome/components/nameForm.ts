@@ -49,6 +49,9 @@ export default defineComponent({
           title: 'Name saved',
           description:
             `Your name is now **${result.nickname}**.\n\n` +
+            (result.shortened
+              ? `Your name was shortened to fit Discord's 32-character limit.\n\n`
+              : '') +
             (rulesChannel === ''
               ? 'Next: agree to the rules.'
               : `Next: go to <#${rulesChannel}> and press **I have read and agree**.`),

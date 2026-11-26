@@ -41,10 +41,34 @@ describe('buildNickname', () => {
     expect(buildNickname(first, last).ok).toBe(false);
   });
 
-  it('rejects names longer than 32 characters', () => {
+  it('marks normal names as not shortened', () => {
+    const result = buildNickname('Jamie', 'Mackenzie');
+    expect(result.ok && result.shortened).toBe(false);
+  });
+
+  it('drops extra first names when the full name is too long', () => {
+    const result = buildNickname('Mary Anne Louise', 'Featherstonehaugh');
+    expect(result).toEqual({ ok: true, nickname: 'Mary Featherstonehaugh', shortened: true });
+  });
+
+  it('uses the surname initial when still too long', () => {
     const result = buildNickname('Alexandrina', 'Featherstonehaugh-Wolstenholme');
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toMatch(/32/);
+    expect(result).toEqual({ ok: true, nickname: 'Alexandrina F.', shortened: true });
+  });
+
+  it('keeps accented initials', () => {
+    const result = buildNickname('Bartholomew', 'Ó Briain-Featherstonehaugh-Smith');
+    expect(result.ok && result.nickname).toBe('Bartholomew Ó.');
+  });
+
+  it('checks staff words in the full name before shortening', () => {
+    expect(buildNickname('Alexandrina', 'Trustee-Featherstonehaugh-Wolst').ok).toBe(false);
+  });
+
+  it('never returns a name over 32 characters', () => {
+    const result = buildNickname('Abcdefghijklmnopqrstuvwxyzabcd', 'Smith-Jones-Wolstenholme');
+    if (result.ok) expect(result.nickname.length).toBeLessThanOrEqual(32);
+    else expect(result.error).toMatch(/first name/);
   });
 
   it('rejects staff and bot words', () => {
